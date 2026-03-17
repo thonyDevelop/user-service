@@ -23,10 +23,17 @@ export class UsersController {
   }
 
   @Get('by-email')
-  @ApiOperation({ summary: 'Obtener usuario por email' })
+  @ApiOperation({ summary: 'Obtener usuario por email (uso interno auth)' })
   @ApiQuery({ name: 'email', example: 'user@example.com' })
-  findOneByEmail(@Query('email') email: string) {
-    return this.usersService.findByEmail(email);
+  async findOneByEmail(@Query('email') email: string) {
+    const user = await this.usersService.findByEmail(email);
+    if (!user) return null;
+    // Incluye passwordHash solo para auth-service; otros endpoints excluyen este campo
+    return {
+      id: user.id,
+      email: user.email,
+      passwordHash: user.passwordHash,
+    };
   }
 
   @Get(':id')
